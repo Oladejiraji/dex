@@ -71,7 +71,9 @@ const ConnectPage = () => {
     { type: 'to', id: 2 },
   ]);
 
-  const calculatedValue = quoteData ? removeDecimal(quoteData.toAsset.decimals, quoteData.routes[0]?.toAmount) : '0';
+  const calculatedValue = quoteData?.toAsset
+    ? removeDecimal(quoteData.toAsset.decimals, quoteData.routes[0]?.toAmount)
+    : '0';
   const isSufficientCalculationReady =
     !!tokenBalance && !!quoteData?.routes && !!(quoteData.routes.length > 0) && !!value;
 

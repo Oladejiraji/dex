@@ -80,7 +80,7 @@ const HistoryComponent = ({ activeHistoryData, setIsPopOpen, setActiveHistory }:
                       {stringToFixed(
                         removeDecimal(
                           activeHistoryData?.route.userTxs[0].fromAsset.decimals || 0,
-                          activeHistoryData?.route.userTxs[0].fromAmount
+                          activeHistoryData?.route.fromAmount
                         ),
                         8
                       )}{' '}
@@ -90,7 +90,7 @@ const HistoryComponent = ({ activeHistoryData, setIsPopOpen, setActiveHistory }:
                       {stringToFixed(
                         removeDecimal(
                           activeHistoryData?.route.userTxs[0].fromAsset.decimals || 0,
-                          activeHistoryData?.route.userTxs[0].fromAmount
+                          activeHistoryData?.route.fromAmount
                         ),
                         3
                       )}{' '}
@@ -133,7 +133,7 @@ const HistoryComponent = ({ activeHistoryData, setIsPopOpen, setActiveHistory }:
                       {stringToFixed(
                         removeDecimal(
                           activeHistoryData?.route.userTxs[0].toAsset.decimals || 0,
-                          activeHistoryData?.route.userTxs[0].toAmount
+                          activeHistoryData?.route.toAmount
                         ),
                         8
                       )}{' '}
@@ -143,7 +143,7 @@ const HistoryComponent = ({ activeHistoryData, setIsPopOpen, setActiveHistory }:
                       {stringToFixed(
                         removeDecimal(
                           activeHistoryData?.route.userTxs[0].toAsset.decimals || 0,
-                          activeHistoryData?.route.userTxs[0].toAmount
+                          activeHistoryData?.route.toAmount
                         ),
                         3
                       )}{' '}

@@ -1,20 +1,10 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import api from '../../api';
 import keys from './keys';
-import {
-  BuildResponse,
-  ChainType,
-  CoinData,
-  QuoteResponse,
-  RouteType,
-  SocketToken,
-  TokenBalanceResponse,
-} from './types';
-import { chainBaseData } from '@/utils/static';
+import { CoinData } from './types';
 import { appendDecimal } from '@/utils/helpers';
-import { buildUrl } from '@/services/helper';
-import { useExchangeContext } from '@/context/ExchangeContext';
+import { fetchChains, fetchQuote, fetchTokenBalance, fetchTokens } from '@/services/socket';
 
 export const useCoinsRead = () => {
   const hash = [keys.read];
@@ -52,40 +42,24 @@ export const useRatesRead = () => {
 };
 
 export const useSocketChainRead = () => {
-  const hash = ['socket read'];
-  const { data, isPending, error } = useQuery<{
-    success: boolean;
-    result: ChainType[];
-  }>({
-    queryKey: hash,
-    queryFn: async () =>
-      await api.get({
-        url: 'https://api.socket.tech/v2/supported/chains',
-        auth: true,
-      }),
+  const { data, isPending, error } = useQuery({
+    queryKey: ['socket read'],
+    queryFn: fetchChains,
   });
   return {
-    data: data?.result,
+    data,
     isPending,
     error,
   };
 };
 
 export const useSocketTokensRead = (chainId: number) => {
-  const hash = ['socket tokens read', chainId];
-  const { data, isPending, error, isSuccess } = useQuery<{
-    result: SocketToken[];
-    success: boolean;
-  }>({
-    queryKey: hash,
-    queryFn: async () =>
-      await api.get({
-        url: `https://api.socket.tech/v2/token-lists/to-token-list?fromChainId=${chainId}&toChainId=${chainId}&singleTxOnly=true&isShortList=true`,
-        auth: true,
-      }),
+  const { data, isPending, error, isSuccess } = useQuery({
+    queryKey: ['socket tokens read', chainId],
+    queryFn: () => fetchTokens(chainId),
   });
   return {
-    data: data?.result,
+    data,
     isPending,
     isSuccess,
     error,
@@ -116,31 +90,24 @@ export const useSocketQuoteRead = (
     sort,
     slippage,
   ];
-  const sendUrl = buildUrl('https://api.socket.tech/v2/quote', [
-    { key: 'fromChainId', value: chainId },
-    { key: 'toChainId', value: chainId },
-    { key: 'fromTokenAddress', value: fromAddress },
-    { key: 'toTokenAddress', value: toAddress },
-    { key: 'fromAmount', value: appendDecimal(amount, decimal) },
-    { key: 'userAddress', value: userAddress },
-    { key: 'recipient', value: recipient },
-    { key: 'singleTxOnly', value: 'true' },
-    { key: 'uniqueRoutesPerBridge', value: 'true' },
-    { key: 'sort', value: sort },
-    { key: 'defaultSwapSlippage', value: slippage },
-  ]);
-  const { data, isPending, error, isSuccess, refetch, isFetching, isLoading } = useQuery<QuoteResponse>({
+  const { data, isPending, error, isSuccess, refetch, isFetching, isLoading } = useQuery({
     queryKey: hash,
-    queryFn: async () =>
-      await api.get({
-        url: sendUrl,
-        auth: true,
+    queryFn: () =>
+      fetchQuote({
+        chainId,
+        fromAddress: fromAddress!,
+        toAddress: toAddress!,
+        amount: appendDecimal(amount, decimal),
+        userAddress: userAddress!,
+        recipient,
+        slippage,
+        sort,
       }),
     enabled:
       !!fromAddress && !!toAddress && !!amount && !!userAddress && !!decimal && !!sort && !isModalOpen && !!slippage,
   });
   return {
-    data: data?.result,
+    data,
     isPending,
     isSuccess,
     error,
@@ -150,71 +117,17 @@ export const useSocketQuoteRead = (
   };
 };
 
-export const useCheckAllowanceRead = (
-  fromAddress?: string,
-  toAddress?: string,
-  amount?: string,
-  decimal?: number,
-  userAddress?: string
-) => {
-  const hash = ['socket allowance read', amount, userAddress, decimal, toAddress, fromAddress];
-  const { data, isPending, error, isSuccess, refetch } = useQuery<QuoteResponse>({
-    queryKey: hash,
-    queryFn: async () =>
-      await api.get({
-        url: `https://api.socket.tech/v2/approval/check-allowance?chainId=${chainBaseData.chainId}&owner=${userAddress}&allowanceTarget=${fromAddress}&tokenAddress=${toAddress}`,
-        auth: true,
-      }),
-    enabled: !!fromAddress && !!toAddress && !!amount && !!userAddress && !!decimal,
-  });
-  return {
-    data: data?.result,
-    isPending,
-    isSuccess,
-    error,
-    refetch,
-  };
-};
-
 export const useTokenBalanceRead = (chainId: string, userAddress?: string, tokenAddress?: string) => {
-  const hash = ['socket token balance read', userAddress, tokenAddress, chainId];
-  const { data, isPending, error, isSuccess, refetch } = useQuery<TokenBalanceResponse>({
-    queryKey: hash,
-    queryFn: async () =>
-      await api.get({
-        url: `https://api.socket.tech/v2/balances/token-balance?tokenAddress=${tokenAddress}&chainId=${chainId}&userAddress=${userAddress}`,
-        auth: true,
-      }),
+  const { data, isPending, error, isSuccess, refetch } = useQuery({
+    queryKey: ['socket token balance read', userAddress, tokenAddress, chainId],
+    queryFn: () => fetchTokenBalance(chainId, userAddress!, tokenAddress!),
     enabled: !!userAddress && !!tokenAddress,
   });
   return {
-    data: data?.result,
+    data: data ?? undefined,
     isPending,
     isSuccess,
     error,
     refetch,
-  };
-};
-
-export const useBuildPost = () => {
-  const { updateActiveTransaction } = useExchangeContext();
-  const { mutate, isPending, isError } = useMutation({
-    mutationFn: async (body: { route: RouteType }): Promise<any> => {
-      return await api.post({
-        url: 'https://api.socket.tech/v2/build-tx',
-        body,
-      });
-    },
-    onSuccess: async (data: BuildResponse) => {
-      updateActiveTransaction(data.result);
-    },
-    onError: (data: any) => {
-      console.log(data);
-    },
-  });
-  return {
-    mutate,
-    isPending,
-    isError,
   };
 };

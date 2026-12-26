@@ -36,149 +36,47 @@ export interface SocketToken {
   logoURI: string;
 }
 
-export interface QuoteResponse {
-  success: boolean;
-  result: QuoteResponseResult;
-}
-
-export interface AssetType {
-  chainId: number;
-  address: string;
-  symbol: string;
-  name: string;
-  decimals: number;
-  icon: string;
-  logoURI: string;
-  chainAgnosticId: string;
-}
+export type AssetType = SocketToken;
 
 export interface RouteType {
   routeId: string;
-  isOnlySwapRoute: boolean;
+  /** Unix timestamp in seconds */
+  expiresAt: number;
   fromAmount: string;
   toAmount: string;
-  sender: string;
-  recipient: string;
-  totalUserTx: number;
   totalGasFeesInUsd: number;
-  userTxs: Array<{
-    userTxType: string;
-    txType: string;
-    swapSlippage: number;
+  inputValueInUsd: number;
+  outputValueInUsd: number;
+  txData: {
     chainId: number;
+    to: string;
+    data: string;
+    value: string;
+  };
+  userTxs: Array<{
     protocol: {
       name: string;
       displayName: string;
       icon: string;
     };
+    swapSlippage: number;
     fromAsset: AssetType;
-    approvalData: {
-      minimumApprovalAmount: string;
-      approvalTokenAddress: string;
-      allowanceTarget: string;
-      owner: string;
-    };
-    fromAmount: string;
     toAsset: AssetType;
-    toAmount: string;
     minAmountOut: string;
     gasFees: {
-      gasAmount: string;
-      gasLimit: number;
-      asset: {
-        chainId: number;
-        address: string;
-        symbol: string;
-        name: string;
-        decimals: number;
-        icon: string;
-        logoURI: string;
-        chainAgnosticId: any;
-      };
       feesInUsd: number;
     };
-    sender: string;
-    recipient: string;
-    userTxIndex: number;
   }>;
-  usedDexName: string;
-  integratorFee: {
-    amount: string;
-    asset: {
-      chainId: number;
-      address: string;
-      symbol: string;
-      name: string;
-      decimals: number;
-      icon: string;
-      logoURI: string;
-      chainAgnosticId: string;
-    };
-  };
-  outputValueInUsd: number;
-  receivedValueInUsd: number;
-  inputValueInUsd: number;
 }
 
 export interface QuoteResponseResult {
   routes: RouteType[];
-  fromChainId: number;
-  fromAsset: {
-    chainId: number;
-    address: string;
-    symbol: string;
-    name: string;
-    decimals: number;
-    icon: string;
-    logoURI: string;
-    chainAgnosticId: string;
-  };
-  toChainId: number;
-  toAsset: {
-    chainId: number;
-    address: string;
-    symbol: string;
-    name: string;
-    decimals: number;
-    icon: string;
-    logoURI: string;
-    chainAgnosticId: any;
-  };
+  /** Undefined when there are no routes */
+  toAsset?: AssetType;
 }
 
-export interface TokenBalance {
-  chainId: number;
-  tokenAddress: string;
-  userAddress: string;
+export interface TokenBalance extends SocketToken {
   balance: string;
-  icon: string;
-  logoURI: string;
-  decimals: number;
-  symbol: string;
-  name: string;
-}
-
-export interface TokenBalanceResponse {
-  success: boolean;
-  result: TokenBalance;
-  statusCode: number;
-}
-
-export interface TransactionType {
-  userTxType: string;
-  txType: string;
-  txData: string;
-  txTarget: string;
-  chainId: number;
-  userTxIndex: number;
-  value: string;
-  approvalData: any;
-}
-
-export interface BuildResponse {
-  success: boolean;
-  result: TransactionType;
-  statusCode: number;
 }
 
 export interface ChainType {
@@ -188,10 +86,6 @@ export interface ChainType {
   sendingEnabled: boolean;
   icon: string;
   receivingEnabled: boolean;
-  refuel: {
-    sendingEnabled: boolean;
-    receivingEnabled: boolean;
-  };
   currency: {
     address: string;
     icon: string;
@@ -200,7 +94,6 @@ export interface ChainType {
     decimals: number;
     minNativeCurrencyForGas: string;
   };
-  rpcs: Array<string>;
   explorers: Array<string>;
 }
 
