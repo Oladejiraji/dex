@@ -40,7 +40,7 @@ const RouteBlock = ({ isPending, quoteData, recipientAddressValue, setRecipientA
             <p>No routes found for your desired transfer</p>
           </div>
         )}
-        {!isPending && quoteData && quoteData?.routes.length > 0 && (
+        {!isPending && quoteData?.toAsset && quoteData.routes.length > 0 && (
           <>
             <div className="flex items-center justify-between rounded-t-[0.63rem] bg-primary-300 px-4 py-3">
               <h3 className="font-geist-regular text-sm text-grey-300">Recipient address</h3>
@@ -72,7 +72,7 @@ const RouteBlock = ({ isPending, quoteData, recipientAddressValue, setRecipientA
                 </p>
               </div>
               <p className="text-right font-geist-regular text-sm text-grey-400">
-                {quoteData.routes[0]?.routeId.split('-')[0]}-{quoteData.routes[0]?.routeId.split('-')[1]}
+                {minimizeAddress(quoteData.routes[0].routeId)}
               </p>
             </div>
             <div className="flex items-center justify-between border-b border-grey-200 px-4 py-3">

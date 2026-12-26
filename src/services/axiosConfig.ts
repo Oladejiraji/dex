@@ -11,7 +11,6 @@ const axiosInstance = axios.create({
   headers: {
     "Content-Type": "application/json",
     Accept: "application/json, text/plain, */*",
-    "API-KEY": process.env.NEXT_PUBLIC_SOCKET_KEY,
   },
 });
 

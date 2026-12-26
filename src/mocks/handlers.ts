@@ -1,11 +1,13 @@
-import { http, HttpResponse } from "msw";
-import { Tokens } from "./mockData";
+import { http, HttpResponse } from 'msw';
+import { SOCKET_API_URL } from '@/services/socket';
+import { Tokens } from './mockData';
 
 export const handlers = [
-  http.get("https://api.socket.tech/v2/token-lists/to-token-list", () => {
+  http.get(`${SOCKET_API_URL}/tokens/list`, ({ request }) => {
+    const chainId = new URL(request.url).searchParams.get('chainIds') as string;
     return HttpResponse.json({
       success: true,
-      result: Tokens,
+      result: { [chainId]: Tokens },
     });
   }),
 ];

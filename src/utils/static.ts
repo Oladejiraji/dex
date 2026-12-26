@@ -63,10 +63,6 @@ export const chainBaseData = {
   isL1: false,
   sendingEnabled: true,
   receivingEnabled: true,
-  refuel: {
-    sendingEnabled: true,
-    receivingEnabled: true,
-  },
   currency: {
     address: '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',
     icon: 'https://maticnetwork.github.io/polygon-token-assets/assets/matic.svg',
@@ -75,12 +71,6 @@ export const chainBaseData = {
     decimals: 18,
     minNativeCurrencyForGas: '30000000000000000',
   },
-  rpcs: [
-    'https://rpc-mainnet.matic.network',
-    'wss://ws-mainnet.matic.network',
-    'https://rpc-mainnet.matic.quiknode.pro',
-    'https://matic-mainnet.chainstacklabs.com',
-  ],
   explorers: ['https://polygonscan.com'],
 };
 
@@ -134,10 +124,6 @@ export const initialChain = {
   sendingEnabled: true,
   icon: 'https://media.socket.tech/networks/ethereum.svg',
   receivingEnabled: true,
-  refuel: {
-    sendingEnabled: true,
-    receivingEnabled: false,
-  },
   currency: {
     address: '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',
     icon: 'https://maticnetwork.github.io/polygon-token-assets/assets/eth.svg',
@@ -146,7 +132,6 @@ export const initialChain = {
     decimals: 18,
     minNativeCurrencyForGas: '15000000000000000',
   },
-  rpcs: ['https://rpc.ankr.com/eth'],
   explorers: ['https://etherscan.io'],
 };
 export const initialToken = {

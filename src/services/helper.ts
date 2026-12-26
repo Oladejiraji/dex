@@ -94,7 +94,7 @@ export const reverseTokenType = (type: 'from' | 'to'): 'from' | 'to' => {
 };
 
 const priorityTokens = ['eth', 'usdc', 'usdt'];
-const priorityTokensPolygon = ['pol(matic)', 'eth', 'usdc', 'usdt'];
+const priorityTokensPolygon = ['pol', 'usdc', 'usdt'];
 export const returnPriorityToken = ({ tokens, chainId }: { tokens: SocketToken[]; chainId: string }) => {
   const priorityToUse = chainId === '137' ? priorityTokensPolygon : priorityTokens;
   const returnToken = tokens.sort((a, b) => {

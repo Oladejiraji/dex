@@ -17,7 +17,7 @@ import {
   saveLocalStorage,
   stringToFixed,
 } from '@/utils/helpers';
-import { useBuildPost, useSocketChainRead } from '@/services/queries/coins';
+import { useSocketChainRead } from '@/services/queries/coins';
 import { useChainId, useSendTransaction, useSwitchChain, useWaitForTransactionReceipt } from 'wagmi';
 import { SuccessModal } from '@/components/connect/SuccessModal';
 import RemoteImage from '@/components/shared/RemoteImage';
@@ -31,23 +31,17 @@ import { CustomErrorToast, CustomExploreToast } from '@/CustomToast';
 
 const Review = () => {
   const { data: chainsData } = useSocketChainRead();
-  const { activeRoute, activeTransaction } = useExchangeContext();
+  const { activeRoute } = useExchangeContext();
   const { transactionToastId, updateTransactionToastId } = useGeneralContext();
   const router = useRouter();
   if (!activeRoute) redirect(AppRoutes.networks.path);
-  const { userTxs, fromAmount, toAmount } = activeRoute;
+  const { userTxs, fromAmount, toAmount, txData } = activeRoute;
   const { fromAsset, toAsset, gasFees } = userTxs[0];
 
-  const { mutate, isPending } = useBuildPost();
   const chainId = useChainId();
 
-  useEffect(() => {
-    if (!activeRoute) return;
-    mutate({ route: activeRoute });
-  }, [activeRoute]);
-
-  const isRightChain = activeTransaction?.chainId === chainId;
-  const activeChain = chainsData?.filter((chain) => chain.chainId === activeTransaction?.chainId)[0];
+  const isRightChain = txData.chainId === chainId;
+  const activeChain = chainsData?.filter((chain) => chain.chainId === txData.chainId)[0];
   const { switchChain } = useSwitchChain();
   const [isPopOpen, setIsPopOpen] = useState(false);
 
@@ -91,7 +85,7 @@ const Review = () => {
     isError: isConfirmedError,
   } = useWaitForTransactionReceipt({
     hash,
-    chainId: activeTransaction?.chainId,
+    chainId: txData.chainId,
   });
 
   useEffect(() => {
@@ -131,14 +125,18 @@ const Review = () => {
   }, [isConfirming, isConfirmed, isConfirmedError]);
 
   const swapFn = () => {
-    if (!activeTransaction) return;
     if (isRightChain) {
+      if (Date.now() >= activeRoute.expiresAt * 1000) {
+        errorToast('This quote has expired. Go back to get a new one.');
+        return;
+      }
       sendTransaction({
-        to: activeTransaction.txTarget as `0x${string}`,
-        value: activeTransaction.value as unknown as bigint,
+        to: txData.to as `0x${string}`,
+        data: txData.data as `0x${string}`,
+        value: BigInt(txData.value),
       });
     } else {
-      switchChain({ chainId: activeTransaction.chainId });
+      switchChain({ chainId: txData.chainId });
     }
   };
   return (
@@ -219,7 +217,7 @@ const Review = () => {
               <div className="mt-16">
                 <Button
                   className="h-14 w-full rounded-[0.63rem] bg-primary-800 hover:bg-primary-800"
-                  loading={isPending || isPendingTransaction}
+                  loading={isPendingTransaction}
                   onClick={swapFn}
                 >
                   <p className="font-geist-medium text-[0.94rem] text-[#080808]">
